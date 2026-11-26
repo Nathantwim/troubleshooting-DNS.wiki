@@ -2,7 +2,7 @@
 
 - Auteur(s) : Nathan Meeùs
 - Date : 26/11/2026
-- Usage des IAGs :
+- Usage des IAGs : Relecture et correction orthographique du document.
 
 
 ## 1. Bug Report
