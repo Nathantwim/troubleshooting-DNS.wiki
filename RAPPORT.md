@@ -1,22 +1,41 @@
-# < Titre du travail >
+# < TROUBLESHOOTING DNS >
 
-* Auteur(s) :
-* Date :
+* Auteur(s) : Nathan Meeùs
+* Date : 26/11/2026
 * Usage des IAGs :
 
-Note : Si vous utilisez une IAG pour autre chose que la correction orthographique ou la formulation (ex : rédaction, aide à la résolution de problème, ...), vous devez insérer à la fin de votre rapport un compte-rendu de cet usage (ex : prompts + réponses).
 
 ## 1. Bug Report
+Le directeur se plaint de ne pas pouvoir pouvoir se rendre sur internet ainsi que de ne pas avoir accès au serveur de l'entreprise. 
 
-Un bug report permet à l'utilisateur de documenter un problème afin que ceux qui s'occuperont de le résoudre disposent de suffisamment d'informations pour pouvoir reproduire le bug dans leur propre environnement de test.
-
-Il doit donc contenir les informations suivantes :
-
-* Description du système sur lequel le bug s'est produit (quel OS dans quelle version, quel logiciel dans quelle version, etc.).
-* Les circonstances dans lesquelles le bug s'est produit (quelles étapes pour arriver au bug? Quels inputs?)
-* Le bug observé : description du résultat obtenu par rapport au résultat normalement attendu.
+Ce bug survient des que l'utilisateur souahite se connecter as internet sans qu'aucune manipulation préalable ne soit réaliser de sa part. 
 
 ## 2. Collecte des symptômes
+
+
+Afin d'etablire d'où provient le probleme, je commence par réaliser un ping 1.1.1.1 ce qui donne le résultat suivant : 
+
+```BASH
+oot@direction:/# ping 1.1.1.1  
+PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
+64 bytes from 1.1.1.1: icmp_seq=1 ttl=127 time=10.8 ms
+64 bytes from 1.1.1.1: icmp_seq=2 ttl=127 time=10.1 ms
+64 bytes from 1.1.1.1: icmp_seq=3 ttl=127 time=10.1 ms
+64 bytes from 1.1.1.1: icmp_seq=4 ttl=127 time=10.3 ms
+64 bytes from 1.1.1.1: icmp_seq=5 ttl=127 time=10.1 ms
+64 bytes from 1.1.1.1: icmp_seq=6 ttl=127 time=10.5 ms
+64 bytes from 1.1.1.1: icmp_seq=7 ttl=127 time=9.85 ms
+64 bytes from 1.1.1.1: icmp_seq=8 ttl=127 time=9.59 ms
+64 bytes from 1.1.1.1: icmp_seq=9 ttl=127 time=10.2 ms
+64 bytes from 1.1.1.1: icmp_seq=10 ttl=127 time=9.94 ms
+64 bytes from 1.1.1.1: icmp_seq=11 ttl=127 time=11.7 ms
+^C
+--- 1.1.1.1 ping statistics ---
+11 packets transmitted, 11 received, 0% packet loss, time 10017ms
+rtt min/avg/max/mdev = 9.586/10.281/11.687/0.536 ms
+
+```
+
 
 Après la description du bug vient la phase d'enquête. Vous devez récolter un maximum d'indices pour faire la lumière sur le problème rencontré. Pour cela, à vous d'utiliser les bons outils !
 
