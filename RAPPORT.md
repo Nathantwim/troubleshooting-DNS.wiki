@@ -1,24 +1,23 @@
 # < TROUBLESHOOTING DNS >
 
-* Auteur(s) : Nathan Meeùs
-* Date : 26/11/2026
-* Usage des IAGs :
+- Auteur(s) : Nathan Meeùs
+- Date : 26/11/2026
+- Usage des IAGs :
 
 
 ## 1. Bug Report
-Le directeur se plaint de ne pas pouvoir pouvoir se rendre sur internet ainsi que de ne pas avoir accès au serveur de l'entreprise. 
+Le directeur se plaint de ne pas pouvoir se rendre sur internet ainsi que de ne pas avoir accès au serveur de l'entreprise.
 
-Ce bug survient des que l'utilisateur souahite se connecter as internet sans qu'aucune manipulation préalable ne soit réaliser de sa part. 
+Ce bug survient dès que l'utilisateur souhaite se connecter à internet, sans qu'aucune manipulation préalable ne soit réalisée de sa part.
 
 ## 2. Collecte des symptômes
 
+Afin d'établir d'où provient le problème, je commence par réaliser un `ping 1.1.1.1` sur la machine `direction`, ce qui est censé fonctionner.
 
-Afin d'etablire d'où provient le probleme, je commence par réaliser un ping 1.1.1.1 sur la machine direction ce qui est sencée fonctionnée. 
+Cela donne ça comme résultat :
 
-Cela donne sa comme resultat : 
-
-```BASH
-oot@direction:/# ping 1.1.1.1  
+```bash
+root@direction:/# ping 1.1.1.1
 PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
 64 bytes from 1.1.1.1: icmp_seq=1 ttl=127 time=10.8 ms
 64 bytes from 1.1.1.1: icmp_seq=2 ttl=127 time=10.1 ms
@@ -35,26 +34,23 @@ PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
 --- 1.1.1.1 ping statistics ---
 11 packets transmitted, 11 received, 0% packet loss, time 10017ms
 rtt min/avg/max/mdev = 9.586/10.281/11.687/0.536 ms
-
 ```
 
-Le resultat permet de deduire que le ping fonctionne et que le probleme ne vient pas d'un disfonctionnement du materiel informatique et que la passerrelle fonctione correctement. 
+Le résultat permet de déduire que le `ping` fonctionne, que le problème ne vient pas d'un dysfonctionnement du matériel informatique et que la passerelle fonctionne correctement.
 
+Je teste ensuite le DNS avec un `ping google.com`, toujours sur la machine `direction`, qui est censé donner les mêmes résultats que le `ping` précédent.
+Cela donne le résultat suivant :
 
-Je teste ensuite le DNS avec un ping google.com toujours sur la machine direction qui est sencée donnée les même resultat que le ping precedent.
-Cela donne le resultat suivant : 
-  
-```DASH
+```bash
 root@direction:/# ping google.com
 ping: google.com: Temporary failure in name resolution
 ```
 
-Se teste permet de deduire qu'il y as un probleme avec la résolution du nom de domaine.
+Ce test permet de déduire qu'il y a un problème avec la résolution du nom de domaine.
 
-Afin de confirmer cette hypothese, j'effectue un dig sur la même machine. Il donne le resultat suivant : 
+Afin de confirmer cette hypothèse, j'effectue un `dig` sur la même machine. Il donne le résultat suivant :
 
-```BASH
-
+```bash
 ; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> google.com
 ;; global options: +cmd
 ;; Got answer:
@@ -75,13 +71,13 @@ Afin de confirmer cette hypothese, j'effectue un dig sur la même machine. Il do
 ;; MSG SIZE  rcvd: 73
 ```
 
-Cela montre que le serveur DNS as refuser de traiter la requete du PC direction. 
+Cela montre que le serveur DNS (`192.168.0.2`) a refusé de traiter la requête du PC `direction`.
 
-Afin de verifier que le serveur DNS repond bien au ping, je vais effectuez la CMD netstat sur la machine.
-Cela affiche le resultat suivant : 
+Afin de vérifier que le serveur DNS répond bien au `ping`, je vais effectuer la commande `netstat` sur la machine.
+Cela affiche le résultat suivant :
 
-```BASH
-oot@direction:/# ping 1.1.1.1  
+```bash
+root@direction:/# ping 1.1.1.1
 PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
 64 bytes from 1.1.1.1: icmp_seq=1 ttl=127 time=10.8 ms
 64 bytes from 1.1.1.1: icmp_seq=2 ttl=127 time=10.1 ms
@@ -100,27 +96,25 @@ PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
 rtt min/avg/max/mdev = 9.586/10.281/11.687/0.536 ms
 ```
 
-Cela montre que le serveur DNS fonctionne correctement et qu'il est bien as l'ecoute.
+Cela montre que le serveur DNS fonctionne correctement et qu'il est bien à l'écoute.
 
-Etant donnée que le serveur DNS est bien en écoute, je lance une trace wireshark afin de pouvoir examiner la requete plus en details. 
-Voici le resultat.
+Étant donné que le serveur DNS est bien en écoute, je lance une trace `Wireshark` afin de pouvoir examiner la requête plus en détail.
+Voici le résultat :
 
 <img width="1150" height="526" alt="Capture d&#39;écran 2026-11-26 142005" src="https://github.com/user-attachments/assets/01633c04-b1a4-403f-aad0-3727d3c7914c" />
 
-Cela nous montre bien que le DNS as bien recu la requete mais as decider de la refuser.
+Cela nous montre bien que le DNS a bien reçu la requête, mais a décidé de la refuser.
 
-Grace as different teste, je vais allez examiner le fichier de configuration du DNS afin de verifier qu'il as bien été réalisée.
-
-
+Grâce à ces différents tests, je vais aller examiner le fichier de configuration du DNS (`/etc/bind/named.conf`) afin de vérifier qu'il a bien été configuré.[cite: 8]
 
 
 ## 3. Identification et description du problème
 
-Les differentes test on permit de verifier que le PC pouvait bien communiquer avec des appareil en dehors du resaux, que le serveur DNS avait bien ses portes ouvert et qu'il recevait bien les requetes mais que malgrée cela, toutes les requetes DNS sont directement refusée. Cela permet de deduire qu'il doit y avoir un probleme avec le fichier de configuration du resolveur. 
+Les différents tests ont permis de vérifier que le PC pouvait bien communiquer avec des appareils en dehors du réseau, que le serveur DNS avait bien ses ports ouverts et qu'il recevait bien les requêtes, mais que malgré cela, toutes les requêtes DNS sont directement refusées. Cela permet de déduire qu'il doit y avoir un problème avec le fichier de configuration du résolveur.
 
-Quand on va regarder se dit fichier, on peut observer cela : 
+Quand on va regarder ledit fichier (`/etc/bind/named.conf`), on peut observer ceci :[cite: 8]
 
-```BAHS
+```bash
 root@resolver:/# cat /etc/bind/named.conf
 options {
 	directory "/var/cache/bind";
@@ -152,34 +146,31 @@ zone "0.168.192.in-addr.arpa" IN {
 };
 ```
 
-On peut constater que le fichier de configuration as belle et bien un probleme. Le resaux configurée dans la partie allow-recursion n'est pas le bon, c'est le resaux 192.168.1.0 qui as été ajouter alors que le resaux de l'entreprise est le 192.168.0.0.
+On peut constater que le fichier de configuration (`/etc/bind/named.conf`) a bel et bien un problème[cite: 8]. Le réseau configuré dans la partie `allow-recursion` n'est pas le bon : c'est le réseau `192.168.1.0/24` (`192.168.1.0`) qui a été ajouté, alors que le réseau de l'entreprise est `192.168.0.0/24` (`192.168.0.0`).
 
-Afin de resoudre le probleme il faut par consequence modifier la configuration du DNS et plus precisement du allow-recursion afin de remplacer le resaux 192.168.1.0 par celui de l'entreprise.
+Afin de résoudre le problème, il faut par conséquent modifier la configuration du DNS et plus précisément la directive `allow-recursion` afin de remplacer le réseau `192.168.1.0/24` (`192.168.1.0`) par celui de l'entreprise (`192.168.0.0/24`).
 
 
 ## 4. Proposition de solution
 
-Il faut remplacer dans le fichier de configuration la partie suivante : 
+Il faut remplacer dans le fichier de configuration (`/etc/bind/named.conf`) la partie suivante :[cite: 8]
 
-```BASH
+```bash
 allow-recursion {
 			192.168.1.0/24;
 			127.0.0.1/32;
 	};
 ```
 
-par la partie suivante : 
+par la partie suivante :
 
-```BASH
+```bash
 allow-recursion {
 			192.168.0.0/24;
 			127.0.0.1/32;
 	};
 ```
-Une fois cela fait, le ping google.com fonctionne comme montre le test suivant : 
 
-```BASH 
+Une fois cela fait, la commande `ping google.com` fonctionne comme le montre le test suivant :
+
 <img width="1150" height="526" alt="Capture d&#39;écran 2026-11-26 142005" src="https://github.com/user-attachments/assets/2f8319e0-adb2-4470-9a87-cead56c64f45" />
-```
-
-
