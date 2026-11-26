@@ -101,7 +101,8 @@ Cela montre que le serveur DNS fonctionne correctement et qu'il est bien à l'é
 Étant donné que le serveur DNS est bien en écoute, je lance une trace `Wireshark` afin de pouvoir examiner la requête plus en détail.
 Voici le résultat :
 
-<img width="1150" height="526" alt="Capture d&#39;écran 2026-11-26 142005" src="https://github.com/user-attachments/assets/01633c04-b1a4-403f-aad0-3727d3c7914c" />
+<img width="1816" height="441" alt="tracewireshark" src="https://github.com/user-attachments/assets/05cac55f-a006-44e0-9cf4-45a8013d71ee" />
+
 
 Cela nous montre bien que le DNS a bien reçu la requête, mais a décidé de la refuser.
 
@@ -173,4 +174,4 @@ allow-recursion {
 
 Une fois cela fait, la commande `ping google.com` fonctionne comme le montre le test suivant :
 
-<img width="1150" height="526" alt="Capture d&#39;écran 2026-11-26 142005" src="https://github.com/user-attachments/assets/2f8319e0-adb2-4470-9a87-cead56c64f45" />
+<img width="888" height="248" alt="image" src="https://github.com/user-attachments/assets/2305af1f-9573-4d9b-bd47-b30691935a37" />
