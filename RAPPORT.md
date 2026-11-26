@@ -13,7 +13,9 @@ Ce bug survient des que l'utilisateur souahite se connecter as internet sans qu'
 ## 2. Collecte des symptômes
 
 
-Afin d'etablire d'où provient le probleme, je commence par réaliser un ping 1.1.1.1 ce qui donne le résultat suivant : 
+Afin d'etablire d'où provient le probleme, je commence par réaliser un ping 1.1.1.1 sur la machine direction ce qui est sencée fonctionnée. 
+
+Cela donne sa comme resultat : 
 
 ```BASH
 oot@direction:/# ping 1.1.1.1  
@@ -36,57 +38,148 @@ rtt min/avg/max/mdev = 9.586/10.281/11.687/0.536 ms
 
 ```
 
+Le resultat permet de deduire que le ping fonctionne et que le probleme ne vient pas d'un disfonctionnement du materiel informatique et que la passerrelle fonctione correctement. 
 
-Après la description du bug vient la phase d'enquête. Vous devez récolter un maximum d'indices pour faire la lumière sur le problème rencontré. Pour cela, à vous d'utiliser les bons outils !
 
-Dans ce rapport, pour chaque outil utilisé :
+Je teste ensuite le DNS avec un ping google.com toujours sur la machine direction qui est sencée donnée les même resultat que le ping precedent.
+Cela donne le resultat suivant : 
+  
+```DASH
+root@direction:/# ping google.com
+ping: google.com: Temporary failure in name resolution
+```
 
-* Nommez-le
-* Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres
-* Indiquez quel serait le résultat que vous obtiendriez en situation normale (= *output attendu*)
-* Donnez l'*output obtenu* (screenshot ou output textuel selon les circonstances)
-* Indiquez ce que vous déduisez de cet output (comparaison output attendu/output obtenu + analyse)
+Se teste permet de deduire qu'il y as un probleme avec la résolution du nom de domaine.
 
-### Liste des outils :
+Afin de confirmer cette hypothese, j'effectue un dig sur la même machine. Il donne le resultat suivant : 
 
-Dans le cadre de ce cours, vous devez autant que possible utiliser systématiquement :
+```BASH
 
-* Wireshark,
-* netstat,
-* les logs du/des services concernés
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> google.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 20097
+;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
 
-Selon les cas, vous pourriez aussi utiliser :
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 00de1414eaea66dd010000006b083ef1d73d8ad17ab3d9ca (good)
+; EDE: 18 (Prohibited)
+;; QUESTION SECTION:
+;google.com.			IN	A
 
-* ping,
-* traceroute,
-* ip a,
-* dig/nslookup,
-* affichage de fichiers systèmes,
-* nmap, ...
+;; Query time: 2 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Thu Nov 26 14:15:13 UTC 2026
+;; MSG SIZE  rcvd: 73
+```
 
-Note : Au stade actuel, vous **ne devez toujours pas** aller **examiner les fichiers de configuration**. Ce sont vos déductions qui vous indiqueront où regarder dans les configs.
+Cela montre que le serveur DNS as refuser de traiter la requete du PC direction. 
+
+Afin de verifier que le serveur DNS repond bien au ping, je vais effectuez la CMD netstat sur la machine.
+Cela affiche le resultat suivant : 
+
+```BASH
+oot@direction:/# ping 1.1.1.1  
+PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
+64 bytes from 1.1.1.1: icmp_seq=1 ttl=127 time=10.8 ms
+64 bytes from 1.1.1.1: icmp_seq=2 ttl=127 time=10.1 ms
+64 bytes from 1.1.1.1: icmp_seq=3 ttl=127 time=10.1 ms
+64 bytes from 1.1.1.1: icmp_seq=4 ttl=127 time=10.3 ms
+64 bytes from 1.1.1.1: icmp_seq=5 ttl=127 time=10.1 ms
+64 bytes from 1.1.1.1: icmp_seq=6 ttl=127 time=10.5 ms
+64 bytes from 1.1.1.1: icmp_seq=7 ttl=127 time=9.85 ms
+64 bytes from 1.1.1.1: icmp_seq=8 ttl=127 time=9.59 ms
+64 bytes from 1.1.1.1: icmp_seq=9 ttl=127 time=10.2 ms
+64 bytes from 1.1.1.1: icmp_seq=10 ttl=127 time=9.94 ms
+64 bytes from 1.1.1.1: icmp_seq=11 ttl=127 time=11.7 ms
+^C
+--- 1.1.1.1 ping statistics ---
+11 packets transmitted, 11 received, 0% packet loss, time 10017ms
+rtt min/avg/max/mdev = 9.586/10.281/11.687/0.536 ms
+```
+
+Cela montre que le serveur DNS fonctionne correctement et qu'il est bien as l'ecoute.
+
+Etant donnée que le serveur DNS est bien en écoute, je lance une trace wireshark afin de pouvoir examiner la requete plus en details. 
+Voici le resultat.
+
+<img width="1150" height="526" alt="Capture d&#39;écran 2026-11-26 142005" src="https://github.com/user-attachments/assets/01633c04-b1a4-403f-aad0-3727d3c7914c" />
+
+Cela nous montre bien que le DNS as bien recu la requete mais as decider de la refuser.
+
+Grace as different teste, je vais allez examiner le fichier de configuration du DNS afin de verifier qu'il as bien été réalisée.
+
+
+
 
 ## 3. Identification et description du problème
 
-Sur base de vos indices, vous devriez à présent arriver à comprendre le problème.
+Les differentes test on permit de verifier que le PC pouvait bien communiquer avec des appareil en dehors du resaux, que le serveur DNS avait bien ses portes ouvert et qu'il recevait bien les requetes mais que malgrée cela, toutes les requetes DNS sont directement refusée. Cela permet de deduire qu'il doit y avoir un probleme avec le fichier de configuration du resolveur. 
 
-1. Décrivez et expliquez, sur base d'une synthèse des indices récoltés et des conclusions que vous en avez tiré, une hypothèse expliquant le bug observé. Il doit y avoir un lien clair entre les indices et l'hypothèse.
+Quand on va regarder se dit fichier, on peut observer cela : 
 
-Exemple fictif et non technique :
+```BAHS
+root@resolver:/# cat /etc/bind/named.conf
+options {
+	directory "/var/cache/bind";
+	allow-recursion {
+			192.168.1.0/24;
+			127.0.0.1/32;
+	};
+	// Configure the IPs to listen on here.
+	listen-on { any; };
+	listen-on-v6 { none; };
+	pid-file "/var/run/named/named.pid";
+	allow-transfer { none; };
+	dnssec-validation no;
+};
 
-* Mon "bug" est la disparition du chocolat de l'armoire à friandise alors qu'il y avait une tablette complète une heure plus tôt.
-* J'investigue et récolte un indice : mon fils a du chocolat sur le visage
-* Hypothèse : mon fils a mangé le chocolat.
-  Ici, le lien entre l'indice observé et l'hypothèse est assez évident.
+zone "." IN {
+    type hint;
+    file "/usr/share/dns/root.hints";
+};
 
-2. Votre hypothèse devrait vous indiquer une erreur probable dans les configurations. Allez à présent vérifier dans les fichiers de configuration si elle est correcte.
+zone "woodytoys.lab" IN {
+	type forward;
+	forwarders{192.168.0.3;};
+};
+
+zone "0.168.192.in-addr.arpa" IN {
+        type forward;
+        forwarders{192.168.0.3;};
+};
+```
+
+On peut constater que le fichier de configuration as belle et bien un probleme. Le resaux configurée dans la partie allow-recursion n'est pas le bon, c'est le resaux 192.168.1.0 qui as été ajouter alors que le resaux de l'entreprise est le 192.168.0.0.
+
+Afin de resoudre le probleme il faut par consequence modifier la configuration du DNS et plus precisement du allow-recursion afin de remplacer le resaux 192.168.1.0 par celui de l'entreprise.
+
 
 ## 4. Proposition de solution
 
-Une fois le problème identifié, il faut le corriger.
+Il faut remplacer dans le fichier de configuration la partie suivante : 
 
-* Expliquez les changements effectués pour rétablir l'état attendu du système.
-* Validez votre résolution :
-  * donnez les commandes à utiliser pour prouver que le bug est résolu.
-  * montrer une preuve (screenshot) que c'est bien le cas
-````[cite: 5, 6, 7]
+```BASH
+allow-recursion {
+			192.168.1.0/24;
+			127.0.0.1/32;
+	};
+```
+
+par la partie suivante : 
+
+```BASH
+allow-recursion {
+			192.168.0.0/24;
+			127.0.0.1/32;
+	};
+```
+Une fois cela fait, le ping google.com fonctionne comme montre le test suivant : 
+
+```BASH 
+<img width="1150" height="526" alt="Capture d&#39;écran 2026-11-26 142005" src="https://github.com/user-attachments/assets/2f8319e0-adb2-4470-9a87-cead56c64f45" />
+```
+
+
