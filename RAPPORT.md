@@ -1,14 +1,20 @@
-# < TROUBLESHOOTING DNS >
+# TROUBLESHOOTING DNS 
 
 - Auteur(s) : Nathan Meeùs
 - Date : 26/11/2026
+- Excices : 1
 - Usage des IAGs : Relecture et correction orthographique du document.
 
 
 ## 1. Bug Report
-Le directeur se plaint de ne pas pouvoir se rendre sur internet ainsi que de ne pas avoir accès au serveur de l'entreprise.
+Situation : le directeur se plaint de problèmes de connexion Internet ou d'accès aux services de l'entreprise
 
-Ce bug survient dès que l'utilisateur souhaite se connecter à internet, sans qu'aucune manipulation préalable ne soit réalisée de sa part.
+Ce bug peut être reproduit de la facon suivante : 
+- Lancer GNS3
+- Lancer le DHCP avec la cmd `dhcpd`
+- Lancer le DNS ainsi que le SOA avec la cmd `named`
+- Sur le poste direction, lancer le terminal et essayer de ping un nom de domain du type google. 
+
 
 ## 2. Collecte des symptômes
 
