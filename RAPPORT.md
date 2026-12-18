@@ -112,6 +112,22 @@ Voici le résultat :
 
 Cela nous montre bien que le DNS a bien reçu la requête, mais a décidé de la refuser.
 
+Avant d'allez verifier le DNS je vais allez regarder les logs du serveur afin de voir ce qu'il s'y passe.
+
+```bash
+16-Dec-2026 13:30:53.816 running
+16-Dec-2026 13:31:12.805 client @0x7c6bf81b07d8 192.168.0.10#51000 (google.com): query (cache) 'google.com/A/IN' denied (allow-query-cache did not match)
+16-Dec-2026 13:31:12.806 client @0x7c6bf81b3e38 192.168.0.10#51000 (google.com): query (cache) 'google.com/AAAA/IN' denied (allow-query-cache did not match)
+16-Dec-2026 13:31:12.806 client @0x7c6bf81b3e38 192.168.0.10#51000 (google.com): query (cache) 'google.com/A/IN' denied (allow-query-cache did not match)
+16-Dec-2026 13:31:12.806 client @0x7c6bf81b07d8 192.168.0.10#51000 (google.com): query (cache) 'google.com/AAAA/IN' denied (allow-query-cache did not match)
+16-Dec-2026 13:31:12.807 client @0x7c6bf81b07d8 192.168.0.10#42534 (google.com.woodytoys.lab): query (cache) 'google.com.woodytoys.lab/A/IN' denied (allow-query-cache did not match)
+16-Dec-2026 13:31:12.807 client @0x7c6bf81b3e38 192.168.0.10#42534 (google.com.woodytoys.lab): query (cache) 'google.com.woodytoys.lab/AAAA/IN' denied (allow-query-cache did not match)
+16-Dec-2026 13:31:12.807 client @0x7c6bf81b3e38 192.168.0.10#42534 (google.com.woodytoys.lab): query (cache) 'google.com.woodytoys.lab/A/IN' denied (allow-query-cache did not match)
+16-Dec-2026 13:31:12.808 client @0x7c6bf81b07d8 192.168.0.10#42534 (google.com.woodytoys.lab): query (cache) 'google.com.woodytoys.lab/AAAA/IN' denied (allow-query-cache did not match)
+```
+
+Les logs nous montre que la requetes est directement refusée par `allow-query-cache`
+
 Grâce à ces différents tests, je vais aller examiner le fichier de configuration du DNS (`/etc/bind/named.conf`) afin de vérifier qu'il a bien été configuré.[cite: 8]
 
 
